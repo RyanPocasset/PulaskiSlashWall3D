@@ -1,0 +1,7 @@
+class_code,class_name,hectares_in_box,share_walled,share_wall_band,share_unwalled_cut,share_reference
+1,Water,0.612,0.0,0.0,0.0,0.0
+2,Deciduous forest,18.273,0.481,0.525,0.503,0.766
+3,Mixed forest,3.416,0.179,0.167,0.204,0.113
+4,Evergreen (pine) forest,3.143,0.31,0.258,0.243,0.099
+5,"Young woody (saplings, shrubs under 5 m)",0.754,0.013,0.031,0.032,0.016
+6,"Open (herbaceous, trail, bare)",0.863,0.017,0.018,0.017,0.007

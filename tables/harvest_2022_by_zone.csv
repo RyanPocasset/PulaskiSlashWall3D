@@ -1,0 +1,5 @@
+zone,hectares,canopy_before_cut,cut_by_april_2022,cut_april_to_july_2022,retained_trees,mean_canopy_height_removed_m,canopy_space_removed_m3
+walled interior,1.34,0.97,0.527,0.178,0.264,20.8,196700.0
+wall band,0.559,0.95,0.297,0.195,0.459,19.4,53337.0
+unwalled cut,0.706,0.951,0.106,0.402,0.442,16.8,60457.0
+reference forest,9.624,0.977,0.0,0.0,0.977,,0.0

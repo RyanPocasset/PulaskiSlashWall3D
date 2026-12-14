@@ -1,0 +1,7 @@
+regen_step_code,where,drawn_as,height_growth,points_per_cell
+6,inside,sapling and shrub layer,0.2-0.4 m/season,"6 per cell, crown-heavy; +3 in the 20% of cells (clumped) with emergent saplings at 0.4-0.8 m/season"
+6,outside,fern-height cover,"0.3 m/season, capped at 0.3-0.6 m",3 per cell in the frond layer
+7,both,white pine,0.1-0.3 m/season from the second season,4 per cell in a cone
+5,both,"herbs, sprouts, seedlings",0.08-0.2 m/season,2 per cell
+4,both,slash and bare ground,no growth; slash 0.1-0.6 m,2 per cell
+8,both,"in shade, not resolved",no growth shown; 0-0.3 m marker,1 per cell

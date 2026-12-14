@@ -1,0 +1,8 @@
+line_of_evidence,data,result,reads_as
+Stand before the cut,"USGS lidar 2010, 2016, 2022",Cover above 2 m and above 5 m matched (SMD 0.07 to 0.24); understory matched (SMD -0.04 to 0.12); walled stand about 2 m taller,comparable
+Make-up before the cut,"RIGIS leaf-off frames 2018-2021, sunlit pixels on ground the cut later opened",Evergreen share walled minus unwalled +0.12 to +0.33 (all CIs above 0),confound: inside was pine-heavier
+The cut,Lidar 29 Mar 2022 + RIGIS Apr and Jul 2022,"Walled: 53% of zone cut by April, 18% April-July, 26% retained. Unwalled: 11%, 40%, 44%",confound: inside cut harder and 1-3 months sooner
+Summer greenness,Sentinel-2 Jun-Aug NDVI 2017-2026; NAIP 2012-2025,S2 walled minus unwalled +0.060 (2023) to +0.029 (2026); NAIP DiD +0.050 (0.016 to 0.077),favours the wall
+Regrowth classes,"NAIP 3 Aug 2025 (NDVI, NIR, NIR texture) + RIGIS leaf-off evergreen share (Apr 2025, Mar 2026), cut ground","Dense leafy cover 0.54 vs 0.31 of cut ground (+0.23, 0.16 to 0.31); pine regeneration 0.11 vs 0.27 (-0.16, -0.22 to -0.10)","fits the wall (more dense leafy cover inside, more pine regeneration outside; the imagery cannot tell saplings from fern)"
+Winter evergreen cover,"RIGIS leaf-off Mar 2024, Apr 2025, Mar 2026 (sunlit, cut ground >2 m from standing trees)","Walled minus unwalled -0.065 (Mar 2024), -0.045 (Dec 2024), -0.141 (Apr 2025), -0.025 (Nov 2025), -0.040 (Mar 2026), all CIs below 0; both zones ~0 in Nov 2022 and Mar 2023","fits the wall (less evergreen cover on cut ground inside; more pine regeneration outside)"
+Fall brown-leaf signal,"RIGIS Nov 2022, Dec 2024, Nov 2025 (sunlit)","-0.012 (Nov 2022, first fall after the cut); -0.001 (Dec 2024) and +0.001 (Nov 2025), indistinguishable from zero",neutral

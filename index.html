@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGIKS-Psi: Pulaski slash wall</title>
+<meta name="claude:search" content="Interactive 3D tool by PPLT-AGIKS (Pocasset Pokanoket Land Trust) for tracking forest regeneration under deer exclusion at the RIDEM slash wall in the Pulaski section of the George Washington Management Area, Glocester, Rhode Island, shown before and after the 2022 cut. Drape NAIP or RIGIS 3-inch imagery from 2012 to 2026, colour by land cover or successional stage classified for each state, and compare regrowth inside and outside the wall against the management prescription: exclude deer to encourage sapling regeneration and forest successional biodiversity.">
+<style>
+:root{color-scheme:light dark;--sea:#0a2540;--sea2:#123456;--sky:#8fd3ff;--pink:#ff5c8a;--paper:light-dark(#ffffff,#0f1b26);--ink:light-dark(#13212b,#e7eef3);--muted:light-dark(#566673,#9db0bd);--line:light-dark(#dbe3e8,#24384a);--view:light-dark(#e6eef3,#0b1620)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+button,select,input{font:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--sea);color:#fff;padding:12px max(16px,2vw);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+header h1{font-weight:300;font-size:clamp(22px,2.4vw,32px);line-height:1.05;margin:0;flex:1 1 320px}
+header h1 small{display:block;font-size:14px;font-weight:400;color:var(--sky);margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.seg{display:flex;border:1px solid #3a5f80;border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:#fff;border:0;padding:0 12px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sky);color:var(--sea);font-weight:600}
+header select{min-height:44px;border-radius:8px;border:1px solid #3a5f80;background:var(--sea2);color:#fff;padding:0 10px;font-size:16px;max-width:320px}
+header label{font-size:14px;color:var(--sky)}
+#play{min-height:44px;border-radius:8px;border:1px solid #3a5f80;background:transparent;color:#fff;padding:0 12px;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
+#view{position:relative;background:var(--view);min-height:0;overflow:hidden}
+#c{display:block;width:100%;height:100%;touch-action:none}
+#loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--sea);color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;max-width:80%}
+#loading[hidden]{display:none}
+#badge{position:absolute;left:12px;top:10px;background:color-mix(in srgb,var(--paper) 86%,transparent);padding:6px 10px;border-radius:8px;font-size:14px}
+#badge b{font-weight:600}
+#tools{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:color-mix(in srgb,var(--paper) 88%,transparent);padding:6px 10px;border-radius:10px;font-size:14px;width:max-content;max-width:calc(100% - 24px)}
+#tools label{display:flex;gap:6px;align-items:center;min-height:36px}
+#tools input[type=range]{width:100px}
+#tools select{min-height:32px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+#tools button{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 10px;cursor:pointer}
+#hint{position:absolute;right:12px;top:10px;font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--paper) 80%,transparent);padding:4px 8px;border-radius:8px}
+aside{overflow-y:auto;border-left:1px solid var(--line);padding:16px;display:grid;gap:18px;align-content:start}
+aside h2{font-size:17px;font-weight:600;margin:0 0 6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;white-space:nowrap}
+.rx{border-left:4px solid var(--sky);padding:6px 10px;font-size:14px;margin:8px 0 0;background:color-mix(in srgb,var(--sky) 10%,transparent)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.gtools{display:inline-flex;flex-wrap:wrap;gap:2px 10px;align-items:center}.gtools b{font-weight:600}.gtools input:disabled+span{opacity:.5}
+.h3{font-size:15px;font-weight:600;margin:14px 0 2px}
+table.t i.dot{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:6px;vertical-align:-1px}
+.leg span{display:flex;gap:6px;align-items:center}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.ramp{height:12px;border-radius:3px;margin:4px 0}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{text-align:left;vertical-align:top;padding:5px 4px;border-bottom:1px solid var(--line)}
+table.t th{font-weight:600;color:var(--muted);font-size:12px}
+table.t td.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;border-radius:6px;padding:0 6px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-w{background:#cfe8dc;color:#0f4a3a}.t-n{background:#e3e7ea;color:#3a4650}.t-c{background:#f9e2a8;color:#5a4300}
+.verdict{border-left:4px solid var(--pink);padding:6px 10px;font-size:14px;margin:10px 0 0}
+.verdict p{margin:0 0 6px}.verdict p:last-child{margin:0}
+.bar{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.bar i{width:12px;height:12px;border-radius:3px}
+.bar .tt{position:relative;height:18px;display:flex;align-items:center}
+.bar .tt b{position:absolute;left:0;top:0;bottom:0;background:var(--line);border-radius:3px;z-index:0}
+.bar .tt span{position:relative;z-index:1;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+figure{margin:0}figure img{width:100%;display:block;background:#fff;border-radius:6px}figure a{display:block;cursor:zoom-in}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+footer.cr{font-size:12px;color:var(--muted)}
+.credit{font-size:14px;margin:0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--sky) 12%,transparent)}.credit a{color:inherit;font-weight:600}
+@media (max-width:900px){body{overflow:auto;grid-template-rows:auto auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:62vh auto}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>AGIKS-Psi: Pulaski slash wall<small>A 3D tool for tracking forest regeneration where a slash wall keeps deer out, against the browsed ground beside it, from before the 2022 cut to today.</small></h1>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Before or after the cut"><button id="b-before" aria-pressed="false">Before the cut</button><button id="b-after" aria-pressed="true">After the cut</button></div>
+    <label for="mode">Colour by</label>
+    <select id="mode"></select>
+    <label for="img">Imagery</label>
+    <select id="img"></select>
+    <button id="play" type="button" aria-pressed="false">Play dates</button>
+  </div>
+</header>
+<main>
+  <div id="view">
+    <canvas id="c" aria-label="3D point cloud of the slash wall site"></canvas>
+    <div id="badge" aria-live="polite"></div>
+    <div id="loading">Loading the point cloud…</div>
+    <div id="hint">Drag to orbit · right-drag to pan · scroll to zoom</div>
+    <div id="tools">
+      <label for="ps">Point size <input id="ps" type="range" min="0.15" max="1.6" step="0.05" value="0.75"></label>
+      <label for="ve">Vertical × <select id="ve"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+      <label for="hc">Show <select id="hc">
+        <option value="255">all heights</option><option value="50">below 10 m</option><option value="25">below 5 m</option>
+        <option value="10">below 2 m</option><option value="1">ground only</option></select></label>
+      <label><input id="edl" type="checkbox" checked> Edge shading</label>
+      <label><input id="wl" type="checkbox" checked> Wall</label>
+      <label title="Points on the lidar ground model where a 0.6 m cell had no ground return: the water, and patches under dense canopy"><input id="gf" type="checkbox" checked> Ground fill</label>
+      <span id="gtools" class="gtools" title="Modelled regrowth on the cleared ground, one layer per date; shown after the cut"></span>
+      <button id="reset" type="button">Reset view</button>
+    </div>
+  </div>
+  <aside>
+    <p class="credit">Produced by <b>PPLT-AGIKS</b>, Pocasset Pokanoket Land Trust. Questions: <a href="mailto:ryan@pocassetlandtrust.org">ryan@pocassetlandtrust.org</a></p>
+    <section>
+      <h2>Legend</h2>
+      <div id="legend"></div>
+    </section>
+    <section>
+      <h2>Against the prescription</h2>
+      <p class="note" style="margin:0 0 6px">RIDEM's prescription for the wall: exclude deer to encourage sapling regeneration and forest successional biodiversity.</p>
+      <table class="t" id="rx-table"><thead><tr><th>Measure</th><th class="n">Walled</th><th class="n">Unwalled cut</th><th class="n">Difference (95% CI)</th></tr></thead><tbody></tbody></table>
+      <div class="verdict">
+        <p><b>Sapling regeneration: the imagery points that way; the site walk confirms it inside.</b> In August 2025, the fourth growing season after the cut, dense leafy cover holds more than half of the cleared ground inside the wall and under a third outside. Pine regeneration holds more of it outside. From the air, dense leafy cover can be saplings, shrubs or fern: on the December 2026 walk it was a hardwood sapling thicket inside the wall and fern outside the west wall, the cover that heavy deer browse tends to leave.</p>
+        <p><b>Successional biodiversity: more stages in both zones, less evenly inside.</b> The cut turned closed forest into a mix of stages on both sides of the wall. Inside, young deciduous growth now covers 43% of the zone, so the mix is less even than outside, where the lighter cut kept more mature canopy and pine regeneration is a larger share. These are cover stages, not species: the imagery cannot count plant or wildlife species.</p>
+        <p>Inside, the stand held more pine before the cut, yet it now has less pine regeneration, the opposite of what seed supply alone would give. But the inside was also cut harder and sooner, which favours fast hardwood sprouts, so part of the difference may come from the cut rather than the deer.</p>
+      </div>
+      <figure style="margin-top:10px"><a href="figures/prescription_outcomes.png" target="_blank" rel="noopener" title="Open full size"><img src="figures/prescription_outcomes.png" alt="Two bar charts. (a) Share of cut ground in 2025–26 in dense leafy cover, pine regeneration, sparse regrowth and slash, and regrowth in shade, walled and unwalled. (b) Share of each zone in five successional stages, walled and unwalled, in 2021 and 2025, with the Shannon diversity of stages." loading="lazy"></a></figure>
+    </section>
+    <section>
+      <h2>Regeneration steps over time</h2>
+      <table class="t" id="rg-table"><thead><tr><th>Share of cleared ground, 2023–24 → 2025–26</th><th class="n">Walled</th><th class="n">Unwalled cut</th></tr></thead><tbody></tbody></table>
+      <p class="note">In summer 2022 all of it was freshly cleared, on both sides of the wall. Colour by "Regeneration step" to see each date on the points.</p>
+      <div class="verdict">
+        <p><b>Inside the wall</b> the cleared ground re-covered first: by 2023–24 dense leafy cover held 43% of it, and today only 4% is still bare or slash. Summer greenness was back to its pre-cut level (against the uncut forest) by 2025. On the December 2026 walk the sapling and shrub layer stood about 1–2 m tall and the tallest hardwood saplings 2–4 m, after five growing seasons.</p>
+        <p><b>Outside</b> it ran about a season behind, with greenness back to pre-cut in 2026, and on a different track: more of the ground stayed cleared (48%, then 14%) and pine took a third of it in 2023–24. The views across the west and north walls show fern on that side.</p>
+        <p><b>Next step (projection).</b> At the 0.4–0.8 m a year the photos imply, the tallest saplings inside would be roughly 4–7 m by 2030, crowns closing into a sapling thicket, which starts the stem-exclusion step, if deer stay out. White pine, 0.3–1.5 m now and slower, would mostly sit under the hardwoods. Outside, pine and fern look set to hold more of the ground, but no photos were taken on the unwalled cut itself, so its next step can't be read from here.</p>
+      </div>
+      <h3 class="h3">Inferred growth layers</h3>
+      <p class="note" style="margin-top:2px">The "Inferred growth" switches under the view turn each date's steps into a point cloud: modelled regrowth on the cleared ground for summer 2022, 2023–24, December 2026 and 2030 (projected). Each cell's height comes from its step, whether it is inside the wall, and the growth rates the walk photos imply. This is a model to look at, not lidar.</p>
+      <table class="t"><thead><tr><th>Step</th><th>Drawn as</th><th>Height growth</th></tr></thead><tbody>
+        <tr><td>Dense leafy, inside</td><td>Sapling and shrub layer; emergent saplings in a clumped fifth of cells</td><td>0.2–0.4 m a season; emergents 0.4–0.8</td></tr>
+        <tr><td>Dense leafy, outside</td><td>Fern-height cover, as seen across the wall</td><td>Up to 0.3–0.6 m</td></tr>
+        <tr><td>Pine regeneration</td><td>White pine, cone-shaped</td><td>0.1–0.3 m a season from the second season</td></tr>
+        <tr><td>Sparse regrowth</td><td>Herbs, sprouts, seedlings</td><td>0.08–0.2 m a season</td></tr>
+        <tr><td>Cleared</td><td>Slash</td><td>None; 0.1–0.6 m</td></tr>
+        <tr><td>In shade</td><td>Marker only</td><td>0–0.3 m</td></tr>
+      </tbody></table>
+      <p class="note">Growing seasons since the cut: summer 2022, 0.3 inside and 0 outside; 2023–24, 2 and 1.5; December 2026, 5 and 4.5; 2030, 9 and 8.5. The 2030 layer keeps the 2025–26 steps and only adds height. Dense leafy cover inside comes out at a median of 0.4 m in 2023–24, 1.0 m in December 2026 and 1.8 m in 2030, with the tallest saplings at 1.6, 3.9 and 7.1 m. Colour by "Height above ground" to see the modelled heights.</p>
+      <figure style="margin-top:10px"><a href="figures/inferred_growth_cross_section.png" target="_blank" rel="noopener" title="Open full size"><img src="figures/inferred_growth_cross_section.png" alt="Four side views along a 6 m strip through the middle of the wall, west to east: the 2022 lidar ground and standing trees in grey, and the modelled regrowth coloured by regeneration step for summer 2022, 2023–24, December 2026 and 2030." loading="lazy"></a></figure>
+      <p class="note">The modelled regrowth along a 6 m strip through the middle of the wall, under the trees the cut kept (2022 lidar, grey).</p>
+      <figure style="margin-top:10px"><a href="figures/regeneration_steps_maps.png" target="_blank" rel="noopener" title="Open full size"><img src="figures/regeneration_steps_maps.png" alt="Four maps of the wall and its surroundings coloured by regeneration step: before the cut, summer 2022, 2023–24 and 2025–26." loading="lazy"></a></figure>
+      <figure style="margin-top:10px"><a href="figures/regeneration_steps_timeline.png" target="_blank" rel="noopener" title="Open full size"><img src="figures/regeneration_steps_timeline.png" alt="Three panels: (a) share of the cleared ground in each regeneration step, walled and unwalled, in summer 2022, 2023–24 and 2025–26; (b) Sentinel-2 summer NDVI by year, 2017 to 2026, for the uncut forest, walled and unwalled zones; (c) height ranges of regrowth types read from the December 2026 walk photos, with the projected 2030 range for the tallest hardwood saplings and white pine." loading="lazy"></a></figure>
+      <p class="note">(a) Steps on the ground the 2022 cut cleared. (b) Summer greenness by zone; both cut zones were back to their pre-cut level against the uncut forest by 2026. (c) Heights are eye-level reads against a roughly 1.5 m camera height (about ±50%), all from inside the wall except the fern; dashed bars carry today's growth rate to 2030.</p>
+      <p class="note">Greenness can't track what comes next: a full young canopy reads as green as mature forest, so from here the change is in height, which needs a new lidar flight or plots. Cell-by-cell changes between 2023–24 and 2025–26 are noisy (63% of the 2023–24 dense leafy cells are still dense leafy in 2025–26), so read the zone shares, not single cells.</p>
+    </section>
+    <section>
+      <h2>Land cover before and after, in plan</h2>
+      <figure><a href="figures/landcover_before_after_maps.png" target="_blank" rel="noopener" title="Open full size"><img src="figures/landcover_before_after_maps.png" alt="Three maps of the wall and its surroundings: (a) land cover before the cut, 2021; (b) canopy cut by April 2022, cut April to July 2022, retained trees and uncut forest; (c) land cover after the cut, 2025–26." loading="lazy"></a></figure>
+      <p class="note">(a) Before the cut, the ground inside the future wall was the conifer-rich part of the stand. (b) Most of it was cleared by April 2022, with a block of retained trees in the south-east third; a lighter cut followed outside the north and east walls by July. (c) By 2025–26 dense leafy cover fills most of the walled opening; outside, pine regeneration holds more of the cut ground.</p>
+    </section>
+    <section>
+      <h2>What the evidence says</h2>
+      <table class="t">
+        <thead><tr><th>Line of evidence</th><th>Walled vs unwalled</th><th>Reads as</th></tr></thead>
+        <tbody>
+          <tr><td>Stand before the cut (lidar 2010, 2016, 2022)</td><td>Cover and understory matched; walled stand about 2 m taller</td><td><span class="tag t-n">Comparable</span></td></tr>
+          <tr><td>Make-up before the cut (RIGIS leaf-off 2018–21)</td><td>Ground the cut opened inside the wall held a larger evergreen (pine) share: +0.12 to +0.33</td><td><span class="tag t-c">Confound</span></td></tr>
+          <tr><td>The cut (lidar + RIGIS Apr and Jul 2022)</td><td>Inside: 53% of the zone cleared by April, 18% more by July, 26% kept. Outside: 11%, 40%, 44%</td><td><span class="tag t-c">Confound</span></td></tr>
+          <tr><td>Summer greenness (Sentinel-2 2017–26; NAIP 2012–25)</td><td>Walled ahead: +0.060 NDVI in 2023, narrowing to +0.029 in 2026; NAIP +0.050 (95% CI 0.016–0.077)</td><td><span class="tag t-w">Favours wall</span></td></tr>
+          <tr><td>Regrowth classes (NAIP Aug 2025 + RIGIS leaf-off)</td><td>Dense leafy cover +0.23 of cut ground inside (0.16–0.31); pine regeneration −0.16 (−0.22 to −0.10)</td><td><span class="tag t-w">Fits wall</span></td></tr>
+          <tr><td>Winter evergreen cover (RIGIS leaf-off 2024–26)</td><td>Unwalled cut ground greener in every leaf-off frame since 2024: −0.03 to −0.14 share</td><td><span class="tag t-w">Fits wall</span></td></tr>
+          <tr><td>Fall brown-leaf signal (RIGIS Nov–Dec)</td><td>No difference in the 2024 or 2025 fall frames once shaded pixels are dropped</td><td><span class="tag t-n">Neutral</span></td></tr>
+        </tbody>
+      </table>
+      <figure style="margin-top:10px"><a href="figures/triangulation.png" target="_blank" rel="noopener" title="Open full size"><img src="figures/triangulation.png" alt="Three panels: (a) share of each zone cut by April 2022, cut April to July, or retained; (b) summer Sentinel-2 NDVI by year for the walled, unwalled and reference zones; (c) leaf-off evergreen share on cut ground at each spring RIGIS date for the walled and unwalled zones." loading="lazy"></a></figure>
+      <p class="note">(a) Inside the wall more of the canopy came out, and earlier. (b) Walled ground greened back faster after the cut. (c) Before the cut the walled cells were the more evergreen; since 2024 the unwalled cut ground is.</p>
+    </section>
+    <section>
+      <h2 id="lc-title">Land cover</h2>
+      <div id="lcbars"></div>
+      <p class="note" id="lc-note"></p>
+    </section>
+    <details>
+      <summary>Sources and limits</summary>
+      <p class="note">Lidar: USGS 3DEP Rhode Island statewide QL1, 29 March 2022 (leaf-off). Imagery: RIGIS 3-inch statewide orthophotos, 19 frames from April 2018 to March 2026; USDA NAIP 4-band, July 2012 to August 2025 (7 frames, 0.3–1 m, shown at 0.6 m). Summer greenness: Sentinel-2 L2A 2017–2026 and NAIP, from the earlier PPLT-AGIKS slash-wall analysis.</p>
+      <p class="note">The 3D points are 2.46 million of the 7.35 million March 2022 returns: the top return and one ground return of every 0.6 m cell, so every land cover cell is drawn, plus a random 40% of returns within about 25 m of the harvest unit and 14% elsewhere. Where a cell had no ground return (6.5% of cells: nearly all the water, and patches under dense canopy, most often pine), a fill point sits on the lidar ground model; "Ground fill" turns these off. No lidar has been flown here since the cut, so "After the cut" is inferred: it hides the canopy points that the July 2022 orthophoto shows were removed. It cannot show how tall the regrowth is, and the wall is drawn at a schematic 1 m height. The "Inferred growth" layers fill that gap with a model built from the regeneration steps and the walk photos, not with measurements.</p>
+      <p class="note">Land cover before the cut comes from the March 2022 lidar canopy height (2016 where a strip had already been opened) and leaf type from the 2019–21 RIGIS leaf-off frames. After the cut, regrowth on cleared ground is grouped by leaf-on NAIP (August 2025) greenness, NIR brightness and texture and by leaf-off evergreen cover (RIGIS April 2025 and March 2026). The groups describe cover, not plant type: dense leafy cover can be saplings, shrubs or fern. On a December 2026 site walk it was a hardwood sapling thicket inside the wall and fern outside the west wall. A split of saplings from fern using the low-sun November 2025 frame was tried and dropped, because shadows of the retained trees and the forest edge reach over 90% of the cut ground in that frame. "Regrowth in shade" sits in the shadow of retained trees or the forest edge in the NAIP frame, and its type could not be told.</p>
+      <p class="note">Successional diversity is the Shannon index of five cover stages (open or sparse, young deciduous, young evergreen, mature deciduous, mature mixed/evergreen), not a count of species. Differences have 95% intervals from a 10 m block bootstrap. RIGIS and the lidar agree within about 1 m; NAIP was checked by eye against both. Full methods are in the package's METHODS.md.</p>
+    </details>
+    <footer class="cr">Produced by PPLT-AGIKS, Pocasset Pokanoket Land Trust, December 2026. Questions: <a href="mailto:ryan@pocassetlandtrust.org">ryan@pocassetlandtrust.org</a>. All rights reserved.</footer>
+  </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (v, d = 1) => v == null || Number.isNaN(v) ? "—" : Number(v).toLocaleString(undefined, {minimumFractionDigits:d, maximumFractionDigits:d});
+const pct = v => Math.round(v*100) + "%";
+const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+const view = $("#view"), canvas = $("#c"), loadEl = $("#loading");
+// ---- class tables
+const LCB = {1:["Water","#3f7fbf"],2:["Deciduous forest","#84b067"],3:["Mixed forest","#3f8a77"],4:["Evergreen (pine) forest","#173f33"],5:["Young woody (saplings, shrubs under 5 m)","#c3d96b"],6:["Open (herbaceous, trail, bare)","#e6d8a6"]};
+const LCA = {1:["Water","#3f7fbf"],2:["Deciduous forest","#84b067"],3:["Mixed forest","#3f8a77"],4:["Evergreen (pine) forest","#173f33"],5:["Young woody (gaps outside the cut)","#c3d96b"],6:["Open (outside the cut)","#e6d8a6"],
+  7:["Retained legacy trees","#6baed6"],8:["Slash wall","#7a4a1d"],9:["Dense leafy cover (saplings, shrubs or fern)","#8fd14f"],10:["Evergreen (pine) regeneration","#2e9e6a"],11:["Sparse regrowth and slash","#e0b45a"],12:["Regrowth in shade (type not resolved)","#b9b2a6"]};
+const STG = {1:["Open / sparse","#e3c26a"],2:["Young growth, deciduous","#8fd14f"],3:["Young growth, evergreen (pine)","#2e9e6a"],4:["Mature canopy, deciduous","#84b067"],5:["Mature canopy, mixed/evergreen","#173f33"],0:["Left out (water, wall, shade)","#cfd2d4"]};
+const RG = {1:["Water","#3f7fbf"],2:["Mature canopy (forest, retained trees)","#4f7a4a"],3:["Gaps: young woody or open","#d8d2b0"],4:["Cleared: slash and bare ground","#b07a4a"],5:["Sparse regrowth: herbs, sprouts, seedlings","#e0b45a"],6:["Dense leafy cover: shrubs, saplings or fern","#8fd14f"],7:["Pine regeneration","#2e9e6a"],8:["In shade, not resolved","#b9b2a6"],9:["Slash wall","#7a4a1d"]};
+const HV = {1:["Canopy cut by April 2022","#8c2d04"],2:["Canopy cut April–July 2022","#f0a35e"],3:["Retained trees in the cut","#4f9fd6"],4:["Standing forest, not cut","#8fa889"]};
+const ZN = {1:["Walled interior","#1b6e5a"],2:["Wall band","#7a4a1d"],3:["Unwalled cut beside the wall","#c46a1a"],4:["Reference forest","#8a8f99"],0:["Not in a zone","#d3d6d9"]};
+const MODES = {
+  before:[["img","Aerial imagery"],["lc","Land cover before the cut (2021)"],["stage","Successional stage (2021)"],["regen21","Regeneration step, before the cut"],["cutp","Canopy the 2022 cut removed"],["hag","Height above ground (2022 lidar)"],["zone","Comparison zones"],["relief","Ground relief"]],
+  after:[["img","Aerial imagery"],["lc","Land cover after the cut (2025–26)"],["stage","Successional stage (2025–26)"],["regen22","Regeneration step, summer 2022"],["regen24","Regeneration step, 2023–24"],["regen26","Regeneration step, 2025–26"],["hv","Harvest 2022: cleared and kept"],["ndvi","Summer greenness change 2021–25"],["hag","Height above ground (2022 lidar)"],["zone","Comparison zones"],["relief","Ground relief"]]};
+const DEFAULT_IMG = {before:"NAIP_20210926", after:"NAIP_20250803"};
+const VIR = [[68,1,84],[72,35,116],[64,67,135],[52,94,141],[41,120,142],[32,144,140],[34,167,132],[68,190,112],[121,209,81],[189,222,38],[253,231,37]];
+const vir = t => { t = Math.max(0, Math.min(1, t))*10; const i = Math.min(9, Math.floor(t)), f = t - i, a = VIR[i], b = VIR[i+1]; return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f, a[2]+(b[2]-a[2])*f]; };
+const NEG = [140,81,10], MID = [240,240,236], POS = [1,102,94];
+const div = v => { const t = Math.min(1, Math.abs(v)/0.3), e = v < 0 ? NEG : POS; return MID.map((m, i) => m + (e[i]-m)*t); };
+
+// ---- renderer (the page still works without WebGL: panel, legends and figures)
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:true}); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); } catch (e) { renderer = null; }
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 6000);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.09; controls.maxPolarAngle = Math.PI*0.495; controls.screenSpacePanning = true;
+const world = new THREE.Group(); scene.add(world);
+const state = {phase:"after", mode:"img", img:null, ve:1, size:0.75, cut:255, edl:true, wall:true, fill:true, growth:{}};
+const mat = new THREE.PointsMaterial({size:state.size, vertexColors:true, sizeAttenuation:true});
+const minPx = {value:1.6*(renderer ? renderer.getPixelRatio() : 1)};
+mat.onBeforeCompile = sh => { sh.uniforms.minPx = minPx; sh.vertexShader = "uniform float minPx;\n" + sh.vertexShader.replace("#include <logdepthbuf_vertex>", "gl_PointSize = max(gl_PointSize, minPx);\n#include <logdepthbuf_vertex>"); };
+function resolveColor(v){ const p = document.createElement("i"); p.style.color = `var(${v})`; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; }
+function setBg(){ scene.background = new THREE.Color(resolveColor("--view")); }
+setBg();
+if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", setBg);
+new MutationObserver(setBg).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+
+// eye-dome lighting: darkens pixels behind a nearer neighbour so depth breaks read as edges
+let edlOK = !!renderer;
+try { if (renderer) edlOK = renderer.capabilities.isWebGL2 || !!renderer.extensions.get("WEBGL_depth_texture"); } catch (e) { edlOK = false; }
+if (!edlOK) { state.edl = false; $("#edl").checked = false; $("#edl").disabled = true; }
+const edlMat = new THREE.ShaderMaterial({
+  uniforms:{tColor:{value:null}, tDepth:{value:null}, uRes:{value:new THREE.Vector2(1,1)}, uNear:{value:camera.near}, uFar:{value:camera.far}, uStrength:{value:0.25}, uRadius:{value:1.5}},
+  vertexShader:"varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+  fragmentShader:["uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uRes; uniform float uNear; uniform float uFar; uniform float uStrength; uniform float uRadius;",
+    "varying vec2 vUv;",
+    "float ldep(float d){ float z = d*2.0-1.0; return log2((2.0*uNear*uFar)/(uFar+uNear-z*(uFar-uNear))); }",
+    "void main(){ vec4 c = texture2D(tColor, vUv); float d = texture2D(tDepth, vUv).x;",
+    "  if (d >= 1.0) { gl_FragColor = c; return; }",
+    "  float l = ldep(d); vec2 px = uRadius/uRes; float s = 0.0;",
+    "  for (int i = 0; i < 8; i++) { float a = float(i)*0.7853982; float dn = texture2D(tDepth, vUv + vec2(cos(a), sin(a))*px).x; if (dn < 1.0) s += max(0.0, l - ldep(dn)); }",
+    "  gl_FragColor = vec4(c.rgb*exp(-s/8.0*300.0*uStrength), c.a); }"].join("\n"),
+  depthTest:false, depthWrite:false});
+const edlScene = new THREE.Scene(), edlCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+edlScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), edlMat));
+let edlRT = null; const dbs = new THREE.Vector2();
+function edlTarget(){
+  renderer.getDrawingBufferSize(dbs); const w = Math.max(1, Math.floor(dbs.x)), h = Math.max(1, Math.floor(dbs.y));
+  if (edlRT && edlRT.width === w && edlRT.height === h) return edlRT;
+  if (edlRT) { edlRT.depthTexture.dispose(); edlRT.dispose(); }
+  const dt = new THREE.DepthTexture(w, h); dt.type = renderer.capabilities.isWebGL2 ? THREE.FloatType : THREE.UnsignedIntType;
+  edlRT = new THREE.WebGLRenderTarget(w, h, {minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter, depthBuffer:true, depthTexture:dt});
+  edlMat.uniforms.tColor.value = edlRT.texture; edlMat.uniforms.tDepth.value = dt; edlMat.uniforms.uRes.value.set(w, h);
+  return edlRT;
+}
+
+// ---- loading
+async function getBuf(url, label){
+  const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status);
+  if (!label || !r.body || !r.body.getReader) return await r.arrayBuffer();
+  const total = +r.headers.get("Content-Length") || 0, rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length;
+    loadEl.textContent = `${label}: ${(got/1e6).toFixed(1)}${total ? " of " + (total/1e6).toFixed(1) : ""} MB`; }
+  const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out.buffer;
+}
+async function getPng(url, label, nbytes, adler){
+  const raw = await getBuf(url, label); loadEl.textContent = "Unpacking points…";
+  const bmp = await createImageBitmap(new Blob([raw], {type:"image/png"}), {premultiplyAlpha:"none", colorSpaceConversion:"none"});
+  const cv = document.createElement("canvas"); cv.width = bmp.width; cv.height = bmp.height;
+  const ctx = cv.getContext("2d", {willReadFrequently:true}); ctx.drawImage(bmp, 0, 0);
+  const px = ctx.getImageData(0, 0, bmp.width, bmp.height).data, out = new Uint8Array(nbytes);
+  for (let i = 0, o = 0; o < nbytes; i += 4) { out[o++] = px[i]; if (o < nbytes) out[o++] = px[i+1]; if (o < nbytes) out[o++] = px[i+2]; }
+  let a = 1, b = 0; for (let k = 0; k < nbytes; k++) { a += out[k]; if (a >= 65521) a -= 65521; b += a; if (b >= 65521) b -= 65521; }
+  if ((((b << 16) | a) >>> 0) !== adler) console.error("Data check failed for " + url);
+  return out.buffer;
+}
+async function imgData(url){
+  const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status);
+  const bmp = await createImageBitmap(await r.blob(), {colorSpaceConversion:"none"});
+  const cv = document.createElement("canvas"); cv.width = bmp.width; cv.height = bmp.height;
+  const ctx = cv.getContext("2d", {willReadFrequently:true}); ctx.drawImage(bmp, 0, 0);
+  return ctx.getImageData(0, 0, bmp.width, bmp.height);
+}
+const imgCache = new Map();
+function layer(url){
+  if (imgCache.has(url)) { const v = imgCache.get(url); imgCache.delete(url); imgCache.set(url, v); return v; }
+  const v = imgData(url); imgCache.set(url, v);
+  while (imgCache.size > 8) imgCache.delete(imgCache.keys().next().value);
+  return v;
+}
+
+let D = null;
+async function load(){
+  const meta = await (await fetch("data/meta.json")).json();
+  const wall = await (await fetch(meta.wall)).json();
+  const n = meta.n, buf = await getPng(meta.points, "Points", meta.nbytes, meta.adler);
+  const xq = new Uint16Array(buf, 0, n), yq = new Uint16Array(buf, 2*n, n), zq = new Uint16Array(buf, 4*n, n);
+  const hq = new Uint8Array(buf, 6*n, n), hv = new Uint8Array(buf, 7*n, n), zn = new Uint8Array(buf, 9*n, n);
+  const S = meta.box.size, half = S/2, OP = meta.ortho_px, G6 = 867;
+  const pos = new Float32Array(3*n), col = new Uint8Array(3*n), oi = new Uint32Array(n), gi = new Uint32Array(n);
+  let gmin = 1e9; for (let i = 0; i < n; i++) if (hq[i] === 0 && zq[i] < gmin) gmin = zq[i];
+  const zbRel = gmin*0.01, zb = meta.zmin + zbRel;
+  for (let i = 0; i < n; i++) {
+    const x = xq[i]*0.01, y = yq[i]*0.01;
+    pos[3*i] = x - half; pos[3*i+1] = zq[i]*0.01 - zbRel; pos[3*i+2] = -(y - half);
+    let c = Math.floor(x/S*OP), r = Math.floor((S - y)/S*OP); c = c < 0 ? 0 : c >= OP ? OP-1 : c; r = r < 0 ? 0 : r >= OP ? OP-1 : r; oi[i] = r*OP + c;
+    let c6 = Math.floor(x/0.6), r6 = Math.floor((S - y)/0.6); c6 = c6 < 0 ? 0 : c6 >= G6 ? G6-1 : c6; r6 = r6 < 0 ? 0 : r6 >= G6 ? G6-1 : r6; gi[i] = r6*G6 + c6;
+  }
+  const z0 = pos.slice(), parts = [];
+  for (const [tx, ty, sk, nk, sr, nr, sf, nf] of meta.chunks) {
+    for (const [s, c, kind] of [[sk, nk, 0], [sr, nr, 1], [sf || 0, nf || 0, 2]]) {
+      if (!c) continue;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(pos.subarray(3*s, 3*(s+c)), 3));
+      g.setAttribute("color", new THREE.BufferAttribute(col.subarray(3*s, 3*(s+c)), 3, true));
+      g.computeBoundingSphere();
+      const o = new THREE.Points(g, mat); world.add(o);
+      parts.push({obj:o, removed: kind === 1, fill: kind === 2, hq:hq.subarray(s, s+c)});
+    }
+  }
+  // inferred growth layers: modelled regrowth points on the cleared ground, one THREE.Points per date
+  let growth = null;
+  if (meta.growth) {
+    const g = meta.growth, gn = g.n, gb = await getPng(g.points, "Inferred growth", g.nbytes, g.adler);
+    const gx = new Uint16Array(gb, 0, gn), gy = new Uint16Array(gb, 2*gn, gn), gzq = new Uint16Array(gb, 4*gn, gn);
+    const ghq = new Uint8Array(gb, 6*gn, gn), gst = new Uint8Array(gb, 8*gn, gn), gpos = new Float32Array(3*gn), gcol = new Uint8Array(3*gn);
+    for (let i = 0; i < gn; i++) { gpos[3*i] = gx[i]*0.01 - half; gpos[3*i+1] = gzq[i]*0.01 - zbRel; gpos[3*i+2] = -(gy[i]*0.01 - half); }
+    const gparts = [];
+    for (const q of g.parts) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(gpos.subarray(3*q.start, 3*(q.start + q.count)), 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(gcol.subarray(3*q.start, 3*(q.start + q.count)), 3, true));
+      geo.computeBoundingSphere();
+      const o = new THREE.Points(geo, mat); o.visible = false; world.add(o);
+      gparts.push({obj:o, key:q.key, label:q.label, hq:ghq.subarray(q.start, q.start + q.count)});
+    }
+    growth = {n:gn, hq:ghq, st:gst, pos:gpos, z0:gpos.slice(), col:gcol, parts:gparts};
+  }
+  D = {meta, n, hq, hv, zn, pos, z0, col, oi, gi, parts, wall, half, zb, S, OP, G6, growth};
+  buildWall();
+  return D;
+}
+
+// ---- the wall: a 1 m ribbon after the cut (schematic height), a dashed line before it was built
+let wallMesh = null, wallLine = null;
+function buildWall(){
+  const w = D.wall, n = w.x.length, ve = state.ve, v = new Float32Array(n*6), idx = [];
+  for (let i = 0; i < n; i++) {
+    const X = w.x[i] - D.half, Zc = -(w.y[i] - D.half), g = (w.g[i] - D.zb)*ve;
+    v.set([X, g, Zc, X, g + 1.0*ve, Zc], 6*i);
+    if (i < n-1) { const a = 2*i; idx.push(a, a+1, a+2, a+1, a+3, a+2); }
+  }
+  if (wallMesh) { world.remove(wallMesh); wallMesh.geometry.dispose(); world.remove(wallLine); wallLine.geometry.dispose(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(v, 3)); g.setIndex(idx);
+  wallMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:0x7a4a1d, transparent:true, opacity:0.85, side:THREE.DoubleSide}));
+  const lv = new Float32Array(n*3); for (let i = 0; i < n; i++) lv.set([v[6*i], v[6*i+1] + 0.15, v[6*i+2]], 3*i);
+  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(lv, 3));
+  wallLine = new THREE.Line(lg, new THREE.LineDashedMaterial({color:0xff5c8a, dashSize:2, gapSize:1.5})); wallLine.computeLineDistances();
+  world.add(wallMesh); world.add(wallLine); showWall();
+}
+function showWall(){ if (!wallMesh) return; const after = state.phase === "after"; wallMesh.visible = state.wall && after; wallLine.visible = state.wall && !after; }
+
+// ---- colours
+function layerUrl(){
+  const L = D.meta.layers, m = state.mode, p = state.phase;
+  if (m === "img") return state.img.file;
+  if (m === "lc") return p === "before" ? L.landcover_before : L.landcover_after;
+  if (m === "stage") return p === "before" ? L.stages_before : L.stages_after;
+  if (m.startsWith("regen")) return L.regen[m.slice(5)];
+  if (m === "ndvi") return D.meta.ndvi;
+  if (m === "relief") return D.meta.relief;
+  return null;
+}
+let colorReq = 0;
+async function recolor(){
+  if (!D) return;
+  const req = ++colorReq, url = layerUrl(), mode = state.mode, phase = state.phase;
+  const imgd = url ? await layer(url) : null;
+  if (req !== colorReq) return;   // a newer request took over
+  const {n, oi, gi, hq, hv, zn, col} = D;
+  const tbl = {}; const put = (T) => { for (const k in T) tbl[k] = hex(T[k][1]); };
+  if (mode === "lc") put(phase === "before" ? LCB : LCA); else if (mode === "stage") put(STG); else if (mode.startsWith("regen")) put(RG); else if (mode === "hv" || mode === "cutp") put(HV); else if (mode === "zone") put(ZN);
+  const hagT = new Uint8Array(768); for (let k = 0; k < 256; k++) hagT.set(vir(k*0.2/28).map(Math.round), 3*k);
+  const data = imgd ? imgd.data : null, isNaip = mode === "img" && state.img.px === D.G6;
+  for (let i = 0; i < n; i++) {
+    let r, g, b; const h = hq[i];
+    if (mode === "img") { const k = 4*(isNaip ? gi[i] : oi[i]); r = data[k]; g = data[k+1]; b = data[k+2]; }
+    else if (mode === "lc" || mode === "stage" || mode.startsWith("regen")) { const c = tbl[data[4*gi[i]]] || [200,200,200]; r = c[0]; g = c[1]; b = c[2]; }
+    else if (mode === "cutp") { if (h > 0 && (hv[i] === 1 || hv[i] === 2)) { const c = tbl[hv[i]]; r = c[0]; g = c[1]; b = c[2]; } else if (h === 0) { r = 196; g = 190; b = 178; } else { r = 150; g = 165; b = 146; } }
+    else if (mode === "hv") { const c = h === 0 ? (hv[i] === 1 || hv[i] === 2 ? [205,191,159] : [176,170,158]) : (tbl[hv[i]] || [190,196,190]); r = c[0]; g = c[1]; b = c[2]; }
+    else if (mode === "hag") { if (h === 0) { r = 196; g = 190; b = 178; } else { const k = 3*h; r = hagT[k]; g = hagT[k+1]; b = hagT[k+2]; } }
+    else if (mode === "zone") { const c = tbl[zn[i]] || tbl[0]; r = c[0]; g = c[1]; b = c[2]; if (h > 10) { r = r*0.55 + 100; g = g*0.55 + 100; b = b*0.55 + 100; } }
+    else if (mode === "ndvi") { const v = data[4*gi[i]]; if (h > 10 || v === 0) { r = 196; g = 200; b = 202; } else { const c = div((v - 128)/200); r = c[0]; g = c[1]; b = c[2]; } }
+    else { const v = data[4*gi[i]]; if (h > 5) { r = 150; g = 168; b = 140; } else { r = v*0.93 + 12; g = v*0.9 + 12; b = v*0.83 + 14; } }
+    const k = 3*i; col[k] = r; col[k+1] = g; col[k+2] = b;
+  }
+  for (const p of D.parts) p.obj.geometry.attributes.color.needsUpdate = true;
+  recolorGrowth(mode === "hag" ? hagT : null);
+}
+function recolorGrowth(hagT){
+  const G = D && D.growth; if (!G) return;
+  const pal = {}; for (const k in RG) pal[k] = hex(RG[k][1]);
+  for (let i = 0; i < G.n; i++) {
+    const h = G.hq[i], k = 3*i;
+    if (hagT) { G.col[k] = hagT[3*h]; G.col[k+1] = hagT[3*h+1]; G.col[k+2] = hagT[3*h+2]; }
+    else { const c = pal[G.st[i]] || [200,200,200], f = 0.72 + 0.28*Math.min(1, h*0.2/2.5); G.col[k] = c[0]*f; G.col[k+1] = c[1]*f; G.col[k+2] = c[2]*f; }
+  }
+  for (const p of G.parts) p.obj.geometry.attributes.color.needsUpdate = true;
+}
+const growthOn = () => !!(D && D.growth) && state.phase === "after" && D.growth.parts.some(p => state.growth[p.key]);
+function growthTools(){
+  const G = D.growth, el = $("#gtools"); if (!G) { el.hidden = true; return; }
+  el.innerHTML = "<b>Inferred growth:</b>" + G.parts.map(p => `<label><input type="checkbox" data-g="${esc(p.key)}"><span>${esc(p.label)}</span></label>`).join("");
+  el.querySelectorAll("input").forEach(inp => inp.addEventListener("change", e => { state.growth[e.target.dataset.g] = e.target.checked; applyVisibility(); legend(); badge(); }));
+}
+function applyVisibility(){
+  if (!D) return;
+  for (const p of D.parts) {
+    p.obj.visible = !(p.removed && state.phase === "after") && !(p.fill && !state.fill);
+    let lo = 0, hi = p.hq.length;
+    if (state.cut < 255) { while (lo < hi) { const m = (lo + hi) >> 1; if (p.hq[m] <= state.cut) lo = m + 1; else hi = m; } p.obj.geometry.setDrawRange(0, lo); }
+    else p.obj.geometry.setDrawRange(0, p.hq.length);
+  }
+  if (D.growth) {
+    for (const p of D.growth.parts) {
+      p.obj.visible = state.phase === "after" && !!state.growth[p.key];
+      let lo = 0, hi = p.hq.length;
+      if (state.cut < 255) { while (lo < hi) { const m = (lo + hi) >> 1; if (p.hq[m] <= state.cut) lo = m + 1; else hi = m; } p.obj.geometry.setDrawRange(0, lo); }
+      else p.obj.geometry.setDrawRange(0, p.hq.length);
+    }
+    document.querySelectorAll("#gtools input").forEach(inp => { inp.disabled = state.phase !== "after"; });
+  }
+  showWall();
+}
+function applyVE(){
+  if (!D) return; const {pos, z0} = D, ve = state.ve;
+  for (let i = 1; i < pos.length; i += 3) pos[i] = z0[i]*ve;
+  for (const p of D.parts) { p.obj.geometry.attributes.position.needsUpdate = true; p.obj.geometry.computeBoundingSphere(); }
+  if (D.growth) { const G = D.growth; for (let i = 1; i < G.pos.length; i += 3) G.pos[i] = G.z0[i]*ve;
+    for (const p of G.parts) { p.obj.geometry.attributes.position.needsUpdate = true; p.obj.geometry.computeBoundingSphere(); } }
+  buildWall();
+}
+
+// ---- legend and panels
+function sw(c, t){ return `<span><i style="background:${c}"></i>${esc(t)}</span>`; }
+function legend(){
+  const m = state.mode, p = state.phase; let h = "";
+  if (m === "img") { const s = state.img; h = `<p class="note" style="margin:0">${esc(s.label)} (${esc(s.src === "NAIP" ? "USDA NAIP, " + s.res : "RIGIS, 3-inch")}, ${esc(s.season)}), draped on the 2022 lidar points. ${p === "after" ? "Canopy that the 2022 cut removed is hidden, so the image falls on the ground it now covers." + (s.key === "RI_202204" ? " In April 2022 the cut outside the wall was still under way." : "") : "Every 2022 point is shown: this is the forest before the cut."}</p>`; }
+  else if (m === "lc") { const T = p === "before" ? LCB : LCA; h = `<div class="leg">${Object.keys(T).map(k => sw(T[k][1], T[k][0])).join("")}</div><p class="note">${p === "before" ? "Circa 2021, from lidar canopy height and leaf type in the 2019–21 leaf-off frames." : "2025–26: what the cut kept, and regrowth on cleared ground grouped from NAIP August 2025 and the 2025–26 leaf-off frames."} Every 0.6 m cell has points; Show → ground only lays the classes out as a map.</p>`; }
+  else if (m === "stage") h = `<div class="leg">${[1,2,3,4,5,0].map(k => sw(STG[k][1], STG[k][0])).join("")}</div><p class="note">Five cover stages from the ${p === "before" ? "2021" : "2025–26"} land cover${p === "before" ? "" : "; young deciduous growth here is dense leafy cover, which can be saplings, shrubs or fern"}. Their mix is the successional diversity in the panel.</p>`;
+  else if (m.startsWith("regen")) { const yr = m.slice(5), keys = yr === "21" ? [2,3,1] : [4,5,6,7,8,2,3,9,1];
+    const note = {"21":"Before the cut: the stand the 2022 harvest took out was closed canopy.",
+      "22":"Summer 2022: all the ground the cut cleared counts as cleared. The July 2022 frame shows little green on ground cleared by April; green on ground cut later is mostly fresh slash and crown edges, so it is not counted as regrowth.",
+      "24":"2023–24: NAIP July 2023 and RIGIS March 2024, classed with the same model as the 2025–26 land cover after matching each variable to the uncut forest. Read zone shares rather than single cells.",
+      "26":"2025–26: the after-cut land cover groups, with the sparse group split by summer greenness into cleared ground and sparse regrowth."}[yr];
+    h = `<div class="leg">${keys.map(k => sw(RG[k][1], RG[k][0])).join("")}</div><p class="note">${note}</p>`; }
+  else if (m === "cutp") h = `<div class="leg">${sw(HV[1][1], HV[1][0])}${sw(HV[2][1], HV[2][0])}${sw("#96a592", "Canopy the cut left")}${sw("#c4beb2", "Ground")}</div><p class="note">The canopy the 2022 harvest took out, shown on the forest before the cut. Switch to "After the cut" to see it gone.</p>`;
+  else if (m === "hv") h = `<div class="leg">${sw(HV[3][1], HV[3][0])}${sw(HV[4][1], HV[4][0])}${sw("#cdbf9f", "Cleared ground")}${sw("#b0aa9e", "Ground under standing trees")}</div><p class="note">Inferred from the 29 March 2022 lidar and the April and July 2022 RIGIS orthophotos.</p>`;
+  else if (m === "hag") h = `<div class="ramp" style="background:linear-gradient(90deg,${[0,0.25,0.5,0.75,1].map(t => "rgb(" + vir(t).map(Math.round).join(",") + ")").join(",")})"></div><div style="display:flex;justify-content:space-between;font-size:13px"><span>0 m</span><span>14 m</span><span>28 m +</span></div><p class="note">Height above ground in the 29 March 2022 lidar.${p === "after" ? " After the cut only the trees still standing are shown, at their 2022 height; regrowth has no lidar yet." : ""}</p>`;
+  else if (m === "zone") h = `<div class="leg">${[1,2,3,4,0].map(k => sw(ZN[k][1], ZN[k][0])).join("")}</div><p class="note">The comparison zones of the slash-wall analysis. Points above 2 m are paled so the zones on the ground show.</p>`;
+  else if (m === "ndvi") h = `<div class="ramp" style="background:linear-gradient(90deg,rgb(140,81,10),rgb(240,240,236),rgb(1,102,94))"></div><div style="display:flex;justify-content:space-between;font-size:13px"><span>−0.3</span><span>0</span><span>+0.3</span></div><p class="note">Change in summer NDVI from Sep 2021 to Aug 2025 (NAIP), each date measured against the reference-forest median. Shown on points under 2 m.</p>`;
+  else h = `<p class="note" style="margin:0">Multi-direction hillshade of the 2022 ground model, relief doubled; vegetation in soft green. Set "Show" to "ground only" to see the ground under the canopy.</p>`;
+  if (growthOn()) { const on = D.growth.parts.filter(q => state.growth[q.key]).map(q => q.label).join(", ");
+    h += `<p class="note"><b>Inferred growth on (${esc(on)}):</b> modelled regrowth, not lidar. ${state.mode === "hag" ? "Coloured by modelled height." : "Coloured by regeneration step:"}</p>` + (state.mode === "hag" ? "" : `<div class="leg">${[4,5,6,7,8].map(k => sw(RG[k][1], RG[k][0])).join("")}</div>`); }
+  $("#legend").innerHTML = h;
+}
+function landBars(){
+  const p = state.phase, L = p === "before" ? D.meta.landcover_before : D.meta.landcover_after, T = p === "before" ? LCB : LCA;
+  const rows = L.filter(r => r.class_code !== 1), max = Math.max(...rows.map(r => r.hectares_in_box));
+  $("#lc-title").textContent = p === "before" ? "Land cover before the cut (2021)" : "Land cover after the cut (2025–26)";
+  $("#lcbars").innerHTML = rows.map(r => `<div class="bar"><i style="background:${T[r.class_code][1]}"></i><div class="tt"><b style="width:${(r.hectares_in_box/max*100).toFixed(1)}%"></b><span>${esc(r.class_name)}</span></div><span>${fmt(r.hectares_in_box, 2)} ha</span></div>`).join("");
+  $("#lc-note").textContent = "Hectares in the 520 m square around the wall (water left out).";
+}
+function rxTable(){
+  const want = [["Dense leafy cover (saplings, shrubs or fern), share of cut ground", "Dense leafy cover (of cut ground)", 1],
+                ["Evergreen (pine) regeneration, share of cut ground", "Pine regeneration (of cut ground)", 1],
+                ["Sparse regrowth and slash, share of cut ground", "Sparse regrowth and slash (of cut ground)", 1],
+                ["Young growth (dense leafy cover + pine regeneration), share of zone", "Young growth (of zone)", 1],
+                ["Successional diversity before the cut (Shannon H, 5 stages)", "Stage diversity, 2021 (Shannon H)", 0],
+                ["Successional diversity after the cut (Shannon H, 5 stages)", "Stage diversity, 2025–26 (Shannon H)", 0]];
+  const M = new Map(D.meta.prescription.map(r => [r.metric, r]));
+  $("#rx-table tbody").innerHTML = want.map(([k, lab, isPct]) => { const r = M.get(k); if (!r) return "";
+    const f = v => isPct ? pct(v) : fmt(v, 2);
+    const d = v => { const a = isPct ? Math.round(Math.abs(v)*100) : fmt(Math.abs(v), 2); return (v > 0 ? "+" : v < 0 ? "−" : "") + a; };
+    const unit = isPct ? " pts" : "";
+    return `<tr><td>${esc(lab)}</td><td class="n">${f(r.walled)}</td><td class="n">${f(r.unwalled)}</td><td class="n">${d(r.walled_minus_unwalled)}${unit} (${d(r.ci95_low)} to ${d(r.ci95_high)})</td></tr>`; }).join("");
+}
+function rgTable(){
+  const R = D.meta.regen_steps, get = (d, s, z) => { const r = R.find(x => x.date === d && x.step_code === s); return r ? r[z] : null; };
+  $("#rg-table tbody").innerHTML = [4,5,6,7,8].map(s => `<tr><td><i class="dot" style="background:${RG[s][1]}"></i>${esc(RG[s][0].split(":")[0])}</td>` +
+    ["walled", "unwalled"].map(z => `<td class="n">${pct(get("2023-24", s, z))} → ${pct(get("2025-26", s, z))}</td>`).join("") + "</tr>").join("");
+}
+function badge(){
+  const p = state.phase === "before" ? "Before the cut" : "After the cut";
+  const gtxt = growthOn() ? " · inferred growth: " + D.growth.parts.filter(q => state.growth[q.key]).map(q => q.label).join(", ") : "";
+  $("#badge").innerHTML = state.mode === "img" ? `<b>${esc(state.img.label)}</b> · ${esc(state.img.season)} · ${p.toLowerCase()}${esc(gtxt)}` : `<b>${esc(p)}</b> · ${esc((MODES[state.phase].find(m => m[0] === state.mode) || ["", ""])[1])}${esc(gtxt)}`;
+}
+// ---- options that follow the before/after state
+function imagesFor(p){ return D.meta.imagery.filter(r => r.state === p); }
+function fillOptions(){
+  const p = state.phase, modes = MODES[p];
+  if (!modes.some(m => m[0] === state.mode)) state.mode = state.mode === "cutp" ? "hv" : state.mode === "hv" ? "cutp" : state.mode === "regen21" ? "regen26" : state.mode.startsWith("regen") ? "regen21" : "img";
+  $("#mode").innerHTML = modes.map(([k, l]) => `<option value="${k}"${k === state.mode ? " selected" : ""}>${esc(l)}</option>`).join("");
+  const L = imagesFor(p);
+  if (!state.img || state.img.state !== p) state.img = L.find(r => r.key === DEFAULT_IMG[p]) || L[L.length - 1];
+  $("#img").innerHTML = L.map(r => `<option value="${esc(r.key)}"${r.key === state.img.key ? " selected" : ""}>${esc(r.label)} · ${esc(r.season)}</option>`).join("");
+}
+function setPhase(p){
+  stopPlay(); state.phase = p;
+  $("#b-before").setAttribute("aria-pressed", String(p === "before")); $("#b-after").setAttribute("aria-pressed", String(p === "after"));
+  fillOptions(); applyVisibility(); recolor(); legend(); badge(); landBars();
+}
+$("#b-before").addEventListener("click", () => setPhase("before"));
+$("#b-after").addEventListener("click", () => setPhase("after"));
+$("#mode").addEventListener("change", e => { stopPlay(); state.mode = e.target.value; recolor(); legend(); badge(); });
+$("#img").addEventListener("change", e => {
+  state.img = D.meta.imagery.find(r => r.key === e.target.value);
+  if (state.mode !== "img") { state.mode = "img"; $("#mode").value = "img"; }
+  recolor(); legend(); badge();
+});
+let playT = null;
+function stopPlay(){ if (playT) { clearInterval(playT); playT = null; const b = $("#play"); b.textContent = "Play dates"; b.setAttribute("aria-pressed", "false"); } }
+$("#play").addEventListener("click", () => {
+  if (playT) { stopPlay(); return; }
+  const b = $("#play"); b.textContent = "Stop"; b.setAttribute("aria-pressed", "true");
+  state.mode = "img"; $("#mode").value = "img";
+  const L = imagesFor(state.phase); let i = 0;
+  const step = () => { state.img = L[i]; $("#img").value = L[i].key; recolor(); legend(); badge(); i = (i + 1) % L.length; };
+  step(); playT = setInterval(step, 1600);
+});
+$("#ps").addEventListener("input", e => { state.size = +e.target.value; mat.size = state.size; });
+$("#ve").addEventListener("change", e => { state.ve = +e.target.value; applyVE(); });
+$("#hc").addEventListener("change", e => { state.cut = +e.target.value; applyVisibility(); });
+$("#edl").addEventListener("change", e => { state.edl = e.target.checked; });
+$("#wl").addEventListener("change", e => { state.wall = e.target.checked; showWall(); });
+$("#gf").addEventListener("change", e => { state.fill = e.target.checked; applyVisibility(); });
+$("#reset").addEventListener("click", resetView);
+
+// ---- camera
+let fly = null;
+function flyTo(from, look){ fly = {t0:performance.now(), p0:camera.position.clone(), q0:controls.target.clone(), p1:from, q1:look}; }
+function resetView(){
+  const w = D.wall, n = w.x.length; let cx = 0, cy = 0, cg = 0; for (let i = 0; i < n; i++) { cx += w.x[i]; cy += w.y[i]; cg += w.g[i]; } cx /= n; cy /= n; cg /= n;
+  const t = new THREE.Vector3(cx - D.half, (cg - D.zb)*state.ve, -(cy - D.half));
+  flyTo(new THREE.Vector3(t.x - 120, t.y + 150, t.z + 210), t);
+}
+function resize(){ const w = view.clientWidth, h = view.clientHeight; if (renderer) renderer.setSize(w, h, false); camera.aspect = w/Math.max(1, h); camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(view);
+function frame(now){
+  if (!renderer) return;
+  requestAnimationFrame(frame);
+  if (fly) { const t = Math.min(1, (now - fly.t0)/900), e = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2;
+    camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.q0, fly.q1, e); if (t >= 1) fly = null; }
+  controls.update();
+  if (state.edl && edlOK) { renderer.setRenderTarget(edlTarget()); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(edlScene, edlCam); }
+  else renderer.render(scene, camera);
+}
+
+(async () => {
+  try {
+    resize(); camera.position.set(-120, 160, 220); controls.target.set(0, 20, 0);
+    await load();
+    rxTable(); rgTable(); growthTools(); setPhase("after");
+    resetView(); window.__ready = true;
+    if (renderer) { loadEl.hidden = true; requestAnimationFrame(frame); }
+    else { loadEl.textContent = "This browser has WebGL turned off, so the 3D view cannot draw. The panel, legends and figures still work; turn WebGL (hardware acceleration) on to see the point cloud."; $("#hint").hidden = true; }
+  } catch (err) {
+    console.error(err); loadEl.textContent = "Could not load the model: " + err.message;
+  }
+})();
+}
+</script>
+</body>
+</html>

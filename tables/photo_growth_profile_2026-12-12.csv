@@ -1,0 +1,8 @@
+regrowth,where,height_low_m,height_high_m,photos,n_photos,seasons_since_cut,growth_m_per_yr
+Tallest hardwood saplings,inside,2.0,4.0,6092 6096 6101 6103 6105 6107 6108 6110 6111 6118,10,5.0,0.4-0.8
+Sapling and shrub layer (most of the cover),inside,1.0,2.0,6092 6093 6096 6098 6099 6102 6103 6104 6106 6107 6113 6114 6116 6117,14,5.0,0.2-0.4
+Stump-sprout clumps (shrub form),inside,2.0,2.5,6097 6109,2,5.0,0.4-0.5
+Oak saplings holding leaves,inside,1.0,1.5,6100 6102 6104 6106,4,5.0,0.2-0.3
+White pine seedlings and saplings,inside,0.3,1.5,6098 6100 6104 6106 6109 6117 6118 6120 6122 6123,10,5.0,0.06-0.3
+Fern ground outside the west and north walls,outside,0.2,0.5,6093 6094,2,,
+Slash wall,wall,0.5,1.0,6093 6122,2,,

@@ -1,0 +1,13 @@
+class_code,class_name,hectares_in_box,share_walled,share_wall_band,share_unwalled_cut,share_reference
+1,Water,0.612,0.0,0.0,0.0,0.0
+2,Deciduous forest,16.825,0.0,0.076,0.151,0.766
+3,Mixed forest,2.932,0.0,0.018,0.074,0.113
+4,Evergreen (pine) forest,2.423,0.0,0.016,0.118,0.099
+5,Young woody (gaps outside the cut),0.686,0.0,0.0,0.005,0.016
+6,Open (outside the cut),0.808,0.0,0.002,0.004,0.007
+7,Retained legacy trees,0.651,0.264,0.157,0.1,0.0
+8,Slash wall,0.266,0.0,0.476,0.0,0.0
+9,"Dense leafy cover (saplings, shrubs or fern)",0.808,0.4,0.095,0.17,0.0
+10,Evergreen (pine) regeneration,0.313,0.08,0.019,0.147,0.0
+11,Sparse regrowth and slash,0.483,0.178,0.092,0.156,0.0
+12,Regrowth in shade (type not resolved),0.253,0.077,0.05,0.075,0.0

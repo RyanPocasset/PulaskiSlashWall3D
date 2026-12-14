@@ -1,0 +1,8 @@
+metric,walled,unwalled,walled_minus_unwalled,ci95_low,ci95_high
+"Dense leafy cover (saplings, shrubs or fern), share of cut ground",0.543,0.31,0.233,0.158,0.309
+"Evergreen (pine) regeneration, share of cut ground",0.109,0.268,-0.158,-0.222,-0.098
+"Sparse regrowth and slash, share of cut ground",0.242,0.284,-0.042,-0.09,0.005
+"Regrowth in shade (type not resolved), share of cut ground",0.105,0.137,-0.032,-0.091,0.022
+"Young growth (dense leafy cover + pine regeneration), share of zone",0.52,0.349,0.172,0.1,0.242
+"Successional diversity before the cut (Shannon H, 5 stages)",0.834,0.9,-0.066,-0.115,-0.014
+"Successional diversity after the cut (Shannon H, 5 stages)",1.413,1.595,-0.182,-0.242,-0.123

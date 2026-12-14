@@ -1,0 +1,11 @@
+zone,year,ndvi,uncut_forest,gap_to_uncut,precut_mean_gap_2018_21,back_to_precut
+walled,2022,0.46,0.892,0.431,0.03,False
+walled,2023,0.776,0.856,0.081,0.03,False
+walled,2024,0.85,0.888,0.038,0.03,False
+walled,2025,0.848,0.881,0.032,0.03,True
+walled,2026,0.874,0.889,0.015,0.03,True
+unwalled_cut,2022,0.553,0.892,0.339,0.047,False
+unwalled_cut,2023,0.716,0.856,0.141,0.047,False
+unwalled_cut,2024,0.797,0.888,0.091,0.047,False
+unwalled_cut,2025,0.813,0.881,0.068,0.047,False
+unwalled_cut,2026,0.845,0.889,0.044,0.047,True
